@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>⚽ World Cup 2026 Pick'em</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --gd:#0a1f0d;--gm:#112914;--gf:#163b1a;--gl:#1e5224;
+  --gold:#f5c842;--goldd:#c9a030;--goldg:rgba(245,200,66,0.18);
+  --red:#e03030;--white:#f0f4f0;--gray:#8a9e8c;
+  --card:#162c19;--cardh:#1e3d22;
+  --b:rgba(245,200,66,0.18);--bb:rgba(245,200,66,0.55);
+  --sh:0 4px 32px rgba(0,0,0,0.6);--r:10px;
+  --fh:'Bebas Neue',sans-serif;--fs:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--gd);color:var(--white);font-family:var(--fb);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(255,255,255,0.012) 48px,rgba(255,255,255,0.012) 96px);}
+/* LOADING */
+#ls{position:fixed;inset:0;z-index:9999;background:var(--gd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.ll{font-family:var(--fh);font-size:4rem;color:var(--gold);letter-spacing:4px;text-shadow:0 0 40px var(--goldg);animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.lb2{width:200px;height:3px;background:var(--gl);border-radius:99px;overflow:hidden;}
+.lf{height:100%;width:0%;background:var(--gold);border-radius:99px;animation:lf2 2s ease forwards;}
+@keyframes lf2{to{width:100%;}}
+.lt{font-family:var(--fs);font-size:0.85rem;letter-spacing:3px;color:var(--gray);text-transform:uppercase;}
+/* HEADER */
+header{background:linear-gradient(135deg,#0a1a0c,#0f2812 60%,#0a1a0c);border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:200;box-shadow:0 4px 40px rgba(0,0,0,0.8);}
+.hi{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 22px;}
+.logo{font-family:var(--fh);font-size:2.1rem;letter-spacing:2px;color:var(--gold);text-shadow:0 0 20px var(--goldg);white-space:nowrap;line-height:1;}
+.logo span{color:var(--white);}
+.hsub{font-family:var(--fs);font-size:0.76rem;letter-spacing:3px;color:var(--gray);text-transform:uppercase;border-left:1px solid var(--bb);padding-left:14px;margin-left:4px;}
+.hnav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;align-items:center;}
+.nb{font-family:var(--fs);font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;background:transparent;border:1px solid var(--b);color:var(--gray);padding:6px 11px;border-radius:6px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.nb:hover,.nb.act{background:var(--goldg);border-color:var(--gold);color:var(--gold);}
+.nb.adm{border-color:rgba(224,48,48,0.28);color:#a02020;}
+.nb.adm:hover,.nb.adm.act{background:rgba(224,48,48,0.1);border-color:var(--red);color:var(--red);}
+.pill{font-family:var(--fs);font-size:0.78rem;letter-spacing:1px;color:var(--gold);background:var(--goldg);border:1px solid var(--bb);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:7px;}
+.ldot{width:7px;height:7px;border-radius:50%;background:#4caf50;display:inline-block;animation:blink 1.5s ease-in-out infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.15;}}
+/* SETUP BANNER */
+#sb{display:none;background:rgba(224,48,48,0.1);border:1px solid rgba(224,48,48,0.4);border-radius:8px;padding:18px 22px;margin-bottom:20px;font-family:var(--fs);font-size:0.88rem;position:relative;z-index:1;}
+#sb .sbt{color:var(--red);font-size:1.05rem;font-weight:700;letter-spacing:1px;margin-bottom:10px;}
+#sb ol{padding-left:20px;color:var(--gray);line-height:2.2;}
+#sb code{background:rgba(0,0,0,0.35);padding:1px 7px;border-radius:3px;font-size:0.8rem;color:var(--gold);}
+#sb strong{color:var(--white);}
+/* LAYOUT */
+main{max-width:1400px;margin:0 auto;padding:22px;position:relative;z-index:1;}
+.page{display:none;}.page.act{display:block;}
+/* PANEL */
+.pnl{background:var(--card);border:1px solid var(--b);border-radius:var(--r);padding:24px;margin-bottom:20px;box-shadow:var(--sh);}
+.ptit{font-family:var(--fh);font-size:1.45rem;letter-spacing:2px;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+/* LOGIN */
+.lout{min-height:calc(100vh - 80px);display:flex;align-items:center;justify-content:center;padding:28px 16px;}
+.lcard{background:var(--card);border:1px solid var(--bb);border-radius:16px;padding:36px;width:100%;max-width:430px;box-shadow:0 20px 80px rgba(0,0,0,0.7);}
+.llogo{font-family:var(--fh);font-size:3rem;text-align:center;color:var(--gold);letter-spacing:3px;margin-bottom:2px;text-shadow:0 0 28px var(--goldg);}
+.lsub{text-align:center;font-family:var(--fs);font-size:0.78rem;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:26px;}
+.fg{margin-bottom:13px;}
+.fl{display:block;font-family:var(--fs);font-size:0.72rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:5px;}
+.fi{width:100%;background:var(--gd);border:1.5px solid var(--b);border-radius:7px;padding:10px 13px;color:var(--white);font-family:var(--fb);font-size:1rem;transition:all .2s;}
+.fi:focus{outline:none;border-color:var(--gold);box-shadow:0 0 12px var(--goldg);}
+.fi.err{border-color:var(--red);}
+.fe{color:var(--red);font-size:0.74rem;margin-top:4px;font-family:var(--fs);display:none;}
+.fh2{font-size:0.73rem;color:var(--gray);margin-top:4px;font-family:var(--fs);}
+.pnote{background:var(--goldg);border:1px solid var(--bb);border-radius:6px;padding:9px 12px;margin-top:9px;font-size:0.77rem;color:var(--gray);font-family:var(--fs);line-height:1.6;}
+.pnote strong{color:var(--gold);}
+.ldiv{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--gray);font-size:0.74rem;font-family:var(--fs);}
+.ldiv::before,.ldiv::after{content:'';flex:1;height:1px;background:var(--b);}
+.ah{font-size:0.7rem;color:var(--gray);margin-top:5px;}
+/* BUTTONS */
+.btn{font-family:var(--fs);font-size:0.84rem;letter-spacing:1.5px;text-transform:uppercase;padding:10px 18px;border-radius:7px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;font-weight:600;}
+.bg{background:var(--gold);color:var(--gd);box-shadow:0 0 16px rgba(245,200,66,0.26);}
+.bg:hover{background:#ffd700;box-shadow:0 0 26px rgba(245,200,66,0.48);}
+.bg:disabled{opacity:0.36;cursor:not-allowed;box-shadow:none;}
+.bo{background:transparent;border:1.5px solid var(--bb);color:var(--white);}
+.bo:hover{border-color:var(--gold);color:var(--gold);}
+.br{background:var(--red);color:var(--white);}
+.br:hover{background:#bf1f1f;}
+.bsm{padding:5px 11px;font-size:0.71rem;}
+.bfl{width:100%;justify-content:center;}
+.brow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+/* PROFILE BAR */
+.prbar{background:linear-gradient(90deg,var(--card),var(--gf));border:1px solid var(--bb);border-radius:var(--r);padding:13px 20px;display:flex;align-items:center;gap:15px;margin-bottom:16px;box-shadow:var(--sh);}
+.av{width:44px;height:44px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:1.25rem;color:var(--gd);flex-shrink:0;border:2px solid var(--goldd);}
+.pn{font-family:var(--fs);font-size:1.08rem;font-weight:700;}
+.pm{font-size:0.74rem;color:var(--gray);margin-top:2px;}
+.ps{font-family:var(--fh);font-size:2.3rem;color:var(--gold);line-height:1;text-shadow:0 0 14px var(--goldg);}
+.psl{font-size:0.66rem;color:var(--gray);letter-spacing:1px;text-align:center;}
+.sbadge{font-family:var(--fs);font-size:0.68rem;letter-spacing:1.5px;padding:2px 7px;border-radius:4px;border:1px solid;text-transform:uppercase;}
+.sbadge.draft{color:#f5a623;border-color:#f5a623;background:rgba(245,166,35,0.08);}
+.sbadge.sub{color:#4caf50;border-color:#4caf50;background:rgba(76,175,80,0.08);}
+/* PROGRESS */
+.pw{margin-bottom:14px;}
+.pl{display:flex;justify-content:space-between;margin-bottom:5px;font-family:var(--fs);font-size:0.74rem;color:var(--gray);}
+.pb{background:var(--gd);border-radius:99px;height:5px;}
+.pf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--goldd),var(--gold));transition:width .5s ease;}
+/* STAGE TABS */
+.stabs{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap;}
+.stab{font-family:var(--fs);font-size:0.74rem;letter-spacing:1px;text-transform:uppercase;padding:6px 11px;border-radius:6px;background:var(--gf);border:1px solid var(--b);color:var(--gray);cursor:pointer;transition:all .2s;}
+.stab:hover{border-color:var(--bb);color:var(--white);}
+.stab.act{background:var(--goldg);border-color:var(--gold);color:var(--gold);}
+/* MATCH CARDS */
+.mg{margin-bottom:22px;}
+.mgt{font-family:var(--fs);font-size:0.74rem;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:7px;padding-left:3px;}
+.mc{background:var(--gf);border:1px solid var(--b);border-radius:8px;padding:11px 14px;margin-bottom:7px;display:flex;align-items:center;gap:9px;transition:border-color .2s,background .2s;position:relative;}
+.mc:hover{border-color:var(--bb);background:var(--cardh);}
+.mc.ok{border-color:rgba(76,175,80,0.38);}
+.mc.ok::after{content:'✓';position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#4caf50;font-weight:bold;font-size:0.88rem;}
+.mn{font-family:var(--fs);font-size:0.65rem;color:var(--gray);letter-spacing:1px;min-width:18px;}
+.ts{display:flex;align-items:center;gap:8px;flex:1;}
+.ts.r{flex-direction:row-reverse;}
+.tf{font-size:1.3rem;line-height:1;}
+.tn{font-family:var(--fs);font-size:0.9rem;font-weight:600;letter-spacing:.5px;white-space:nowrap;}
+.tbd{color:var(--gray);font-style:italic;}
+.vb{display:flex;align-items:center;gap:5px;padding:0 4px;}
+.si{width:39px;height:36px;background:var(--gd);border:1.5px solid var(--bb);border-radius:6px;color:var(--gold);font-family:var(--fh);font-size:1.28rem;text-align:center;transition:all .2s;-moz-appearance:textfield;}
+.si::-webkit-inner-spin-button,.si::-webkit-outer-spin-button{-webkit-appearance:none;}
+.si:focus{outline:none;border-color:var(--gold);box-shadow:0 0 10px var(--goldg);}
+.si:disabled{opacity:0.42;cursor:not-allowed;border-color:var(--b);}
+.vd{font-family:var(--fh);font-size:1.05rem;color:var(--gray);}
+.mi{font-family:var(--fs);font-size:0.66rem;color:var(--gray);min-width:82px;text-align:right;line-height:1.5;}
+.as{font-family:var(--fs);font-size:0.74rem;padding:2px 6px;border-radius:4px;background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.26);color:#4caf50;white-space:nowrap;display:inline-block;margin-bottom:2px;}
+/* LEADERBOARD */
+.lbt{width:100%;border-collapse:collapse;}
+.lbt th{font-family:var(--fs);font-size:0.68rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;padding:6px 9px;border-bottom:1px solid var(--b);text-align:left;}
+.lbt td{padding:9px 9px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.85rem;vertical-align:middle;}
+.lbt tr.mr td{background:rgba(245,200,66,0.05);}
+.lbt tr:hover td{background:rgba(255,255,255,0.03);}
+.lbr{font-family:var(--fh);font-size:1.35rem;color:var(--gray);width:34px;}
+.lbr.r1{color:var(--gold);text-shadow:0 0 10px var(--goldg);}
+.lbr.r2{color:#c0c0c0;}.lbr.r3{color:#cd7f32;}
+.lbn{font-family:var(--fs);font-weight:700;font-size:0.96rem;}
+.lbh{font-size:0.7rem;color:var(--gray);}
+.you{font-size:0.62rem;color:var(--gold);background:var(--goldg);border:1px solid var(--bb);border-radius:3px;padding:1px 5px;margin-left:6px;font-family:var(--fs);letter-spacing:1px;vertical-align:middle;}
+.lbp{font-family:var(--fh);font-size:1.45rem;color:var(--gold);text-align:right;}
+.lbd{font-size:0.72rem;color:var(--gray);}
+.liveb{display:inline-flex;align-items:center;gap:5px;font-family:var(--fs);font-size:0.68rem;letter-spacing:1px;color:#4caf50;margin-left:10px;}
+.rn{font-family:var(--fs);font-size:0.73rem;color:var(--gray);margin-bottom:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+/* ALL PREDICTIONS */
+.uc{background:var(--card);border:1px solid var(--b);border-radius:var(--r);padding:15px 19px;margin-bottom:11px;}
+.uch{display:flex;align-items:center;gap:11px;cursor:pointer;user-select:none;}
+.uch:hover .ucn{color:var(--gold);}
+.uca{width:33px;height:33px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:0.95rem;color:var(--gold);flex-shrink:0;}
+.ucn{font-family:var(--fs);font-size:0.98rem;font-weight:700;transition:color .2s;}
+.pg{display:none;grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:6px;margin-top:11px;}
+.pg.op{display:grid;}
+.pi{background:var(--gf);border:1px solid var(--b);border-radius:6px;padding:7px 10px;font-size:0.77rem;}
+.pit{font-family:var(--fs);font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pis{font-family:var(--fh);font-size:0.98rem;color:var(--gold);margin-top:2px;}
+.pir{font-size:0.66rem;color:var(--gray);margin-top:1px;}
+.pi.cor{border-color:rgba(76,175,80,0.38);}
+.pi.ex{border-color:var(--gold);background:rgba(245,200,66,0.05);}
+/* ADMIN */
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:900px){.ag{grid-template-columns:1fr;}}
+.aur{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--b);}
+.aur:last-child{border-bottom:none;}
+.amr{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);flex-wrap:wrap;}
+.amr:last-child{border-bottom:none;}
+.amt{flex:1;font-family:var(--fs);font-size:0.86rem;min-width:125px;}
+.asi{width:36px;height:30px;background:var(--gd);border:1.5px solid var(--bb);border-radius:5px;color:var(--gold);font-family:var(--fh);font-size:1.08rem;text-align:center;-moz-appearance:textfield;}
+.asi::-webkit-inner-spin-button,.asi::-webkit-outer-spin-button{-webkit-appearance:none;}
+.asi:focus{outline:none;border-color:var(--gold);}
+.scg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px;}
+@media(max-width:600px){.scg{grid-template-columns:repeat(2,1fr);}}
+.tp{background:var(--gd);border:1.5px solid var(--b);border-radius:6px;padding:8px;text-align:center;}
+.tp label{display:block;font-size:0.67rem;color:var(--gray);letter-spacing:1px;margin-bottom:4px;font-family:var(--fs);}
+.tp input{background:transparent;border:none;color:var(--gold);font-family:var(--fh);font-size:1.08rem;text-align:center;width:100%;}
+.tp input:focus{outline:none;}
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:500;align-items:center;justify-content:center;padding:18px;}
+.mo.op{display:flex;}
+.md{background:var(--gm);border:1px solid var(--bb);border-radius:12px;padding:26px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 80px rgba(0,0,0,0.9);animation:su .3s ease;}
+@keyframes su{from{transform:translateY(22px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.mt{font-family:var(--fh);font-size:1.8rem;letter-spacing:2px;color:var(--gold);margin-bottom:13px;}
+.cl{max-height:245px;overflow-y:auto;border:1px solid var(--b);border-radius:6px;padding:7px;margin-bottom:13px;font-size:0.8rem;}
+.ci{display:flex;justify-content:space-between;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.ci:last-child{border-bottom:none;}
+.cs{font-family:var(--fh);font-size:0.94rem;color:var(--gold);}
+.cr{display:flex;align-items:flex-start;gap:10px;background:rgba(245,200,66,0.05);border:1px solid var(--bb);border-radius:6px;padding:11px;margin-bottom:15px;cursor:pointer;}
+.cr input[type=checkbox]{width:17px;height:17px;margin-top:2px;cursor:pointer;accent-color:var(--gold);flex-shrink:0;}
+.cr label{font-size:0.84rem;line-height:1.5;cursor:pointer;}
+/* TOAST */
+.tc{position:fixed;bottom:18px;right:18px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.tos{background:var(--card);border-left:3px solid var(--gold);border-radius:8px;padding:9px 15px;font-family:var(--fs);font-size:0.84rem;box-shadow:0 8px 28px rgba(0,0,0,0.7);animation:ti .3s ease;max-width:300px;}
+@keyframes ti{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.tos.ok{border-color:#4caf50;}.tos.er{border-color:var(--red);}
+/* MISC */
+.div{border:none;border-top:1px solid var(--b);margin:15px 0;}
+.es{text-align:center;padding:44px 18px;font-family:var(--fs);font-size:0.96rem;color:var(--gray);}
+.es .ei{font-size:2.5rem;display:block;margin-bottom:9px;}
+.ln{background:rgba(224,48,48,0.06);border:1px solid rgba(224,48,48,0.2);border-radius:8px;padding:12px 15px;font-family:var(--fs);font-size:0.88rem;color:var(--gray);}
+@media(max-width:640px){
+  .hi{padding:8px 10px;gap:7px;}.logo{font-size:1.6rem;}.hsub{display:none;}
+  main{padding:10px;}.ag{grid-template-columns:1fr;}
+  .mc{flex-wrap:wrap;gap:6px;}.tn{font-size:0.78rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="ls">
+  <div class="ll">⚽ WC2026</div>
+  <div class="lb2"><div class="lf"></div></div>
+  <div class="lt" id="ltxt">Connecting to Firebase…</div>
+</div>
+
+<header>
+  <div class="hi">
+    <div>
+      <div class="logo">⚽ WORLD CUP <span>2026</span></div>
+      <div class="hsub">Pick'em · USA · Canada · Mexico</div>
+    </div>
+    <nav class="hnav" id="nav" style="display:none">
+      <button class="nb act" onclick="go('picks')">My Picks</button>
+      <button class="nb" onclick="go('leaderboard')">Leaderboard</button>
+      <button class="nb" onclick="go('predictions')">All Predictions</button>
+      <button class="nb adm" onclick="go('admin')">Admin</button>
+      <div class="pill" id="pill" style="display:none"><span class="ldot"></span><span id="pname"></span></div>
+      <button class="nb" onclick="logout()" style="color:#e57373;border-color:rgba(229,115,115,0.22)">Sign Out</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN PAGE -->
+  <div id="page-login" class="page act">
+    <div class="lout">
+      <div class="lcard">
+        <div class="llogo">⚽ WC2026</div>
+        <div class="lsub">Pick'em Challenge</div>
+        <div class="fg">
+          <label class="fl">Username <span style="color:var(--gray)">(your unique ID)</span></label>
+          <input class="fi" id="uname" placeholder="e.g. golden_boot99" maxlength="24" oninput="clrE('uname','eu')"/>
+          <div class="fh2">3–24 chars · letters, numbers, _ and - only · first come first served</div>
+          <div class="fe" id="eu"></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Display Name <span style="color:var(--gray)">(shown on leaderboard)</span></label>
+          <input class="fi" id="dname" placeholder="e.g. João Silva 🇧🇷" maxlength="30" oninput="clrE('dname','ed')"/>
+          <div class="fe" id="ed"></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Pool Code</label>
+          <input class="fi" id="pool" placeholder="e.g. WC2026-FRIENDS" maxlength="22" style="text-transform:uppercase"/>
+          <div class="pnote">Share the same <strong>Pool Code</strong> with your group — everyone with the same code sees each other on the leaderboard and predictions pages.</div>
+        </div>
+        <button class="btn bg bfl" id="lbtn" onclick="doLogin()" style="margin-top:8px">Enter the Pool ⚡</button>
+        <div class="ldiv">Admin Access</div>
+        <div style="display:flex;gap:8px">
+          <input class="fi" id="akey" type="password" placeholder="Admin password" style="flex:1"/>
+          <button class="btn br" onclick="doAdminLogin()">Admin</button>
+        </div>
+        <div class="ah">Default: <strong style="color:var(--gold)">admin2026</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PICKS PAGE -->
+  <div id="page-picks" class="page">
+    <div class="prbar">
+      <div class="av" id="pav">?</div>
+      <div style="flex:1">
+        <div class="pn" id="pnm">—</div>
+        <div class="pm">Pool: <span id="ppl" style="color:var(--gold)">—</span> &nbsp;·&nbsp; <span id="pbdg"></span></div>
+      </div>
+      <div style="text-align:center">
+        <div class="ps" id="psc">0</div>
+        <div class="psl">POINTS</div>
+      </div>
+    </div>
+    <div class="pw">
+      <div class="pl"><span>Predictions Filled</span><span id="ptxt">0 / 0</span></div>
+      <div class="pb"><div class="pf" id="pfill" style="width:0%"></div></div>
+    </div>
+    <div class="stabs" id="stabs"></div>
+    <div id="mc2"></div>
+    <div class="brow" id="pbtns">
+      <button class="btn bo" id="sdBtn" onclick="saveDraft()">💾 Save Draft</button>
+      <button class="btn bg" onclick="openSub()">Submit Predictions 🏆</button>
+    </div>
+    <div class="ln" id="lkmsg" style="display:none">
+      🔒 Your predictions are <strong style="color:var(--gold)">locked</strong>. Contact the admin to unlock.
+    </div>
+  </div>
+
+  <!-- LEADERBOARD PAGE -->
+  <div id="page-leaderboard" class="page">
+    <div class="pnl">
+      <div class="ptit">🏆 Leaderboard <span class="liveb"><span class="ldot"></span>LIVE</span></div>
+      <div class="rn"><span class="ldot"></span>Real-time updates · <span style="color:var(--gold)">+1</span> correct winner · <span style="color:var(--gold)">+2</span> exact score</div>
+      <div id="lbc"><div class="es"><span class="ei">📊</span>Loading…</div></div>
+    </div>
+    <div class="pnl">
+      <div class="ptit">📡 Sync Info</div>
+      <div id="si2" style="font-family:var(--fs);font-size:0.84rem;color:var(--gray)">Loading…</div>
+    </div>
+  </div>
+
+  <!-- ALL PREDICTIONS PAGE -->
+  <div id="page-predictions" class="page">
+    <div class="pnl">
+      <div class="ptit">👥 All Predictions <span class="liveb"><span class="ldot"></span>LIVE</span></div>
+      <div id="apc"><div class="es"><span class="ei">📋</span>Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div id="page-admin" class="page">
+    <div class="pnl" id="agate">
+      <div class="ptit">🔐 Admin Only</div>
+      <p style="color:var(--gray);font-size:0.86rem;margin-bottom:13px">Log in as Admin to access this page.</p>
+      <button class="btn bo" onclick="go('picks')">Go Back</button>
+    </div>
+    <div id="acont" style="display:none">
+      <div class="ag">
+        <div class="pnl">
+          <div class="ptit">👤 Users</div>
+          <div id="aul"><div class="es" style="padding:13px 0">Loading…</div></div>
+        </div>
+        <div class="pnl">
+          <div class="ptit">⚙️ Score Overrides</div>
+          <p style="font-size:0.76rem;color:var(--gray);margin-bottom:11px">Setting a result instantly recalculates everyone's points.</p>
+          <div class="stabs" id="astabs"></div>
+          <div id="aml"></div>
+        </div>
+      </div>
+      <div class="pnl">
+        <div class="ptit">⏰ Auto-Sync Schedule <span style="font-size:0.82rem;color:var(--gray);font-family:var(--fs)">(Eastern Time)</span></div>
+        <div class="scg" id="scgrid"></div>
+        <div class="brow">
+          <button class="btn bo bsm" onclick="saveSched()">Save Schedule</button>
+          <button class="btn bg bsm" onclick="trigSync()">⚡ Sync Now</button>
+          <span id="sstat" style="font-family:var(--fs);font-size:0.76rem;color:var(--gray);align-self:center"></span>
+        </div>
+      </div>
+      <div class="pnl">
+        <div class="ptit">🔑 Change Admin Password</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input class="fi" id="np" type="password" placeholder="New password" style="max-width:230px"/>
+          <button class="btn bo bsm" onclick="changePass()">Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- SUBMIT MODAL -->
+<div class="mo" id="subModal">
+  <div class="md">
+    <div class="mt">🏆 Submit Predictions</div>
+    <p style="color:var(--gray);font-size:0.84rem;margin-bottom:13px">Once submitted, picks are <strong style="color:var(--red)">locked</strong> and visible to all pool members.</p>
+    <div style="font-family:var(--fs);font-size:0.7rem;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:6px">Your Predictions</div>
+    <div class="cl" id="clist"></div>
+    <div class="cr" onclick="togCb()">
+      <input type="checkbox" id="cb" onclick="event.stopPropagation();updSub()"/>
+      <label for="cb">I confirm these are my final predictions. They will be <strong>locked</strong> and scored against official results automatically.</label>
+    </div>
+    <div class="brow">
+      <button class="btn bo" onclick="closeM('subModal')">Cancel</button>
+      <button class="btn bg" id="subbtn" onclick="finalSub()" disabled>🔒 Lock My Picks</button>
+    </div>
+  </div>
+</div>
+
+<div class="tc" id="tc"></div>
+
+<!-- ============================================================
+  FIREBASE CONFIG
+  Replace this entire object with YOUR project config from:
+  Firebase Console > Project Settings > Your Apps > Web
+============================================================ -->
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD_example_key_abc123XYZ",
+  authDomain: "wc2026-pickem.firebaseapp.com",
+  projectId: "wc2026-pickem",
+  storageBucket: "wc2026-pickem.appspot.com",
+  messagingSenderId: "123456789012",
+  appId: "1:123456789012:web:abcdef123456"
+};
+</script>
+
+<script>
+// =============================================
+//  MATCH DATA
+// =============================================
+const STAGES=[
+  {id:'group',label:'Group Stage'},{id:'r32',label:'Round of 32'},
+  {id:'r16',label:'Round of 16'},{id:'qf',label:'Quarterfinals'},
+  {id:'sf',label:'Semifinals'},{id:'3rd',label:'3rd Place'},{id:'final',label:'Final'},
+];
+
+function buildMatches(){
+  const M=[];let n=1;
+  const gf={
+    A:[['🇲🇽 Mexico','🇵🇱 Poland'],['🇸🇦 Saudi Arabia','🇦🇷 Argentina'],['🇲🇽 Mexico','🇸🇦 Saudi Arabia'],['🇵🇱 Poland','🇦🇷 Argentina'],['🇵🇱 Poland','🇸🇦 Saudi Arabia'],['🇦🇷 Argentina','🇲🇽 Mexico']],
+    B:[['🇺🇸 USA','🏴󠁧󠁢󠁷󠁬󠁳󠁿 Wales'],['🏴󠁧󠁢󠁥󠁮󠁧󠁿 England','🇮🇷 Iran'],['🏴󠁧󠁢󠁥󠁮󠁧󠁿 England','🇺🇸 USA'],['🏴󠁧󠁢󠁷󠁬󠁳󠁿 Wales','🇮🇷 Iran'],['🏴󠁧󠁢󠁷󠁬󠁳󠁿 Wales','🏴󠁧󠁢󠁥󠁮󠁧󠁿 England'],['🇮🇷 Iran','🇺🇸 USA']],
+    C:[['🇨🇦 Canada','🇲🇦 Morocco'],['🇧🇪 Belgium','🇭🇷 Croatia'],['🇧🇪 Belgium','🇨🇦 Canada'],['🇲🇦 Morocco','🇭🇷 Croatia'],['🇭🇷 Croatia','🇨🇦 Canada'],['🇲🇦 Morocco','🇧🇪 Belgium']],
+    D:[['🇫🇷 France','🇦🇺 Australia'],['🇩🇰 Denmark','🇹🇳 Tunisia'],['🇫🇷 France','🇩🇰 Denmark'],['🇹🇳 Tunisia','🇦🇺 Australia'],['🇹🇳 Tunisia','🇫🇷 France'],['🇦🇺 Australia','🇩🇰 Denmark']],
+    E:[['🇩🇪 Germany','🇯🇵 Japan'],['🇪🇸 Spain','🇨🇷 Costa Rica'],['🇩🇪 Germany','🇪🇸 Spain'],['🇯🇵 Japan','🇨🇷 Costa Rica'],['🇯🇵 Japan','🇪🇸 Spain'],['🇨🇷 Costa Rica','🇩🇪 Germany']],
+    F:[['🇧🇷 Brazil','🇷🇸 Serbia'],['🇨🇭 Switzerland','🇨🇲 Cameroon'],['🇧🇷 Brazil','🇨🇭 Switzerland'],['🇨🇲 Cameroon','🇷🇸 Serbia'],['🇨🇲 Cameroon','🇧🇷 Brazil'],['🇷🇸 Serbia','🇨🇭 Switzerland']],
+    G:[['🇵🇹 Portugal','🇬🇭 Ghana'],['🇺🇾 Uruguay','🇰🇷 South Korea'],['🇵🇹 Portugal','🇺🇾 Uruguay'],['🇬🇭 Ghana','🇰🇷 South Korea'],['🇬🇭 Ghana','🇺🇾 Uruguay'],['🇰🇷 South Korea','🇵🇹 Portugal']],
+    H:[['🇳🇱 Netherlands','🇸🇳 Senegal'],['🇶🇦 Qatar','🇪🇨 Ecuador'],['🇳🇱 Netherlands','🇶🇦 Qatar'],['🇸🇳 Senegal','🇪🇨 Ecuador'],['🇸🇳 Senegal','🇶🇦 Qatar'],['🇪🇨 Ecuador','🇳🇱 Netherlands']],
+  };
+  const dd={A:['Jun 11','Jun 11','Jun 15','Jun 15','Jun 19','Jun 19'],B:['Jun 12','Jun 12','Jun 16','Jun 16','Jun 20','Jun 20'],C:['Jun 13','Jun 13','Jun 17','Jun 17','Jun 21','Jun 21'],D:['Jun 14','Jun 14','Jun 18','Jun 18','Jun 22','Jun 22'],E:['Jun 23','Jun 23','Jun 27','Jun 27','Jul 1','Jul 1'],F:['Jun 24','Jun 24','Jun 28','Jun 28','Jul 2','Jul 2'],G:['Jun 25','Jun 25','Jun 29','Jun 29','Jul 3','Jul 3'],H:['Jun 26','Jun 26','Jun 30','Jun 30','Jul 4','Jul 4']};
+  const vv={A:'Estadio Azteca',B:'MetLife Stadium',C:'BC Place',D:'Rose Bowl',E:"Levi's Stadium",F:'NRG Stadium',G:'Estadio Azteca',H:'MetLife Stadium'};
+  Object.entries(gf).forEach(([g,fx])=>{fx.forEach((f,i)=>M.push({id:`m${n++}`,stage:'group',group:`Group ${g}`,home:f[0],away:f[1],date:dd[g][i],venue:vv[g]}));});
+  const r32=[['1A','2B'],['1B','2A'],['1C','2D'],['1D','2C'],['1E','2F'],['1F','2E'],['1G','2H'],['1H','2G'],['3ABCD','3EFGH'],['3ABCD-2','3EFGH-2'],['1I','2J'],['1J','2I'],['1K','2L'],['1L','2K'],['3IJKL','3IJKL-2'],['3o','3o2']];
+  r32.forEach((m,i)=>M.push({id:`m${n++}`,stage:'r32',group:'Round of 32',home:`W ${m[0]}`,away:`W ${m[1]}`,date:`Jul ${8+Math.floor(i/2)}`,venue:'TBD',tbd:true}));
+  for(let i=0;i<8;i++) M.push({id:`m${n++}`,stage:'r16',group:'Round of 16',home:`R32 W${i*2+1}`,away:`R32 W${i*2+2}`,date:`Jul ${17+i}`,venue:'TBD',tbd:true});
+  const qv=['MetLife','Rose Bowl','NRG Stadium',"Levi's Stadium"];
+  for(let i=0;i<4;i++) M.push({id:`m${n++}`,stage:'qf',group:'Quarterfinals',home:`R16 W${i*2+1}`,away:`R16 W${i*2+2}`,date:`Jul ${27+i}`,venue:qv[i],tbd:true});
+  M.push({id:`m${n++}`,stage:'sf',group:'Semifinal 1',home:'QF W1',away:'QF W2',date:'Jul 31',venue:'MetLife Stadium',tbd:true});
+  M.push({id:`m${n++}`,stage:'sf',group:'Semifinal 2',home:'QF W3',away:'QF W4',date:'Aug 1',venue:'Rose Bowl',tbd:true});
+  M.push({id:`m${n++}`,stage:'3rd',group:'3rd Place',home:'SF L1',away:'SF L2',date:'Aug 3',venue:'Estadio Azteca',tbd:true});
+  M.push({id:`m${n++}`,stage:'final',group:'THE FINAL',home:'SF W1',away:'SF W2',date:'Aug 4',venue:'MetLife Stadium',tbd:true});
+  return M;
+}
+const AM=buildMatches();
+
+// =============================================
+//  STATE
+// =============================================
+let db=null,CU=null,isAdmin=false,curStage='group',admStage='group';
+let edits={},cachedU={},cachedR={};
+let cfgS={adminPass:'admin2026',syncTimes:['15:00','18:00','21:00','00:00'],lastSync:null};
+let uSub=null,rSub=null,aSub=null,pSub=null;
+const COL={u:'wc2026_users',r:'wc2026_results',s:'wc2026_settings'};
+
+// =============================================
+//  UTILS
+// =============================================
+const flag=t=>{const m=t.match(/^(\S+)/);return m?m[1]:'🏳';};
+const noF=t=>t.replace(/^\S+\s*/,'');
+function toast(msg,type='ok'){
+  const c=document.getElementById('tc'),el=document.createElement('div');
+  el.className=`tos ${type}`;el.textContent=msg;c.appendChild(el);
+  setTimeout(()=>{el.style.animation='ti .3s ease reverse';setTimeout(()=>el.remove(),300);},3600);
+}
+function closeM(id){document.getElementById(id).classList.remove('op');}
+function clrE(inp,eid){document.getElementById(inp).classList.remove('err');const e=document.getElementById(eid);if(e){e.style.display='none';e.textContent='';}}
+function showE(inp,eid,msg){document.getElementById(inp).classList.add('err');const e=document.getElementById(eid);if(e){e.textContent=msg;e.style.display='block';}}
+async function fsGet(col,doc){
+  const snap=await Promise.race([
+    db.collection(col).doc(doc).get(),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('fsGet timeout')),6000))
+  ]);
+  return snap.exists?snap.data():null;
+}
+async function fsSet(col,doc,data,merge=true){await db.collection(col).doc(doc).set(data,{merge});}
+
+// =============================================
+//  INIT
+// =============================================
+function initFB(){
+  if(FIREBASE_CONFIG.apiKey==='PASTE_YOUR_API_KEY_HERE'){
+    document.getElementById('sb').style.display='block';
+    document.getElementById('ls').style.display='none';
+    return false;
+  }
+  // Hard safety net: if loading screen is still visible after 8s, dismiss it and show login
+  setTimeout(()=>{
+    const ls=document.getElementById('ls');
+    if(ls&&ls.style.display!=='none'){
+      ls.style.display='none';
+      toast('⚠️ Firebase connection slow — check your config and Firestore rules','er');
+      go('login');
+    }
+  },8000);
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db=firebase.firestore();
+    // NOTE: enablePersistence omitted — it causes hangs on Netlify/file:// due to SharedWorker restrictions
+    // Firestore still works perfectly without it; data syncs in real-time when online
+    return true;
+  }
+  catch(e){toast('Firebase init error: '+e.message,'er');document.getElementById('ls').style.display='none';return false;}
+}
+
+window.addEventListener('DOMContentLoaded',async()=>{
+  if(!initFB()) return;
+
+  const ltxt=document.getElementById('ltxt');
+
+  // Restore session from localStorage FIRST (no network needed)
+  try{
+    const saved=localStorage.getItem('wc2026s');
+    if(saved){const ss=JSON.parse(saved);CU=ss.u;isAdmin=ss.a||false;}
+  }catch(e){}
+
+  // Load settings with a hard 4-second timeout — never let this hang boot
+  if(ltxt) ltxt.textContent='Loading settings…';
+  try{
+    const settingsPromise = fsGet(COL.s,'main');
+    const timeout = new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),4000));
+    const s = await Promise.race([settingsPromise, timeout]);
+    if(s) cfgS={...cfgS,...s};
+  }catch(e){
+    console.warn('Settings load skipped:',e.message);
+  }
+
+  if(ltxt) ltxt.textContent='Ready!';
+  document.getElementById('ls').style.display='none';
+  if(CU){enterApp();}else{go('login');}
+});
+
+// =============================================
+//  AUTH
+// =============================================
+async function doLogin(){
+  const ru=document.getElementById('uname').value.trim();
+  const dn=document.getElementById('dname').value.trim();
+  const pl=(document.getElementById('pool').value.trim().toUpperCase()||'WC2026-OPEN');
+  let ok=true;
+  if(!/^[a-zA-Z0-9_\-]{3,24}$/.test(ru)){showE('uname','eu','3–24 chars, letters/numbers/_ /- only');ok=false;}
+  if(!dn){showE('dname','ed','Display name required');ok=false;}
+  if(!ok) return;
+  const uid=ru.toLowerCase();
+  const btn=document.getElementById('lbtn');btn.disabled=true;btn.textContent='Checking…';
+  try{
+    const ex=await fsGet(COL.u,uid);
+    if(ex&&ex.pool!==pl){showE('uname','eu',`"${uid}" exists in a different pool. Try another username.`);btn.disabled=false;btn.innerHTML='Enter the Pool ⚡';return;}
+    if(!ex){
+      await fsSet(COL.u,uid,{username:uid,displayName:dn,pool:pl,predictions:{},status:'draft',score:0,wins:0,exacts:0,pointsDetail:{},createdAt:firebase.firestore.FieldValue.serverTimestamp()},false);
+    } else {
+      await db.collection(COL.u).doc(uid).update({displayName:dn,pool:pl});
+    }
+    CU={username:uid,displayName:dn,pool:pl};isAdmin=false;
+    localStorage.setItem('wc2026s',JSON.stringify({u:CU,a:false}));
+    enterApp();
+  }catch(e){toast('Error: '+e.message,'er');}
+  finally{btn.disabled=false;btn.innerHTML='Enter the Pool ⚡';}
+}
+
+async function doAdminLogin(){
+  const k=document.getElementById('akey').value;
+  try{
+    const s=await Promise.race([
+      fsGet(COL.s,'main'),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),4000))
+    ]);
+    if(s) cfgS={...cfgS,...s};
+  }catch(e){}
+  if(k!==cfgS.adminPass){toast('Wrong password','er');return;}
+  isAdmin=true;
+  if(!CU) CU={username:'__admin__',displayName:'Administrator',pool:'__admin__'};
+  localStorage.setItem('wc2026s',JSON.stringify({u:CU,a:true}));
+  enterApp();go('admin');toast('Admin access granted ✅');
+}
+
+function logout(){
+  [uSub,rSub,aSub,pSub].forEach(u=>{try{u&&u();}catch(e){}});
+  uSub=rSub=aSub=pSub=null;
+  CU=null;isAdmin=false;edits={};cachedU={};
+  localStorage.removeItem('wc2026s');
+  document.getElementById('nav').style.display='none';
+  document.getElementById('pill').style.display='none';
+  go('login');
+}
+
+// =============================================
+//  ENTER APP
+// =============================================
+function enterApp(){
+  document.getElementById('nav').style.display='flex';
+  if(CU&&CU.username!=='__admin__'){
+    document.getElementById('pill').style.display='flex';
+    document.getElementById('pname').textContent=CU.displayName;
+  }
+  startPoolSub();startResSub();
+  go('picks');
+}
+
+// =============================================
+//  NAVIGATION
+// =============================================
+function go(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  document.getElementById(`page-${pg}`).classList.add('act');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));
+  const idx={picks:0,leaderboard:1,predictions:2,admin:3};
+  const btns=document.querySelectorAll('.nb');
+  if(idx[pg]!==undefined) btns[idx[pg]]?.classList.add('act');
+  if(pg==='leaderboard') renderLB();
+  if(pg==='predictions'){startPredsSub();renderPreds();}
+  if(pg==='admin') renderAdmin();
+  if(pg==='picks') renderPicks();
+}
+
+// =============================================
+//  LISTENERS
+// =============================================
+
+// Debounce recalcAll so rapid snapshot bursts don't flood Firestore with writes
+let recalcTimer=null;
+function scheduleRecalc(){
+  clearTimeout(recalcTimer);
+  recalcTimer=setTimeout(()=>recalcAll(),800);
+}
+
+function startPoolSub(){
+  if(uSub||!db||!CU||CU.username==='__admin__') return;
+  uSub=db.collection(COL.u).where('pool','==',CU.pool).onSnapshot(snap=>{
+    snap.forEach(d=>{cachedU[d.id]=d.data();});
+    scheduleRecalc();
+    renderLB();renderProfBar();
+    if(document.getElementById('page-predictions').classList.contains('act')) renderPreds();
+  },e=>console.warn('Pool listener error:',e));
+}
+
+function startResSub(){
+  if(rSub||!db) return;
+  rSub=db.collection(COL.r).onSnapshot(snap=>{
+    cachedR={};snap.forEach(d=>{cachedR[d.id]=d.data();});
+    scheduleRecalc();
+    renderLB();renderProfBar();
+    if(document.getElementById('page-picks').classList.contains('act')) renderStageMatches();
+  },e=>console.warn('Results listener error:',e));
+}
+
+function startPredsSub(){
+  if(pSub||!db||!CU) return;
+  pSub=db.collection(COL.u).where('pool','==',CU.pool).onSnapshot(snap=>{
+    snap.forEach(d=>{cachedU[d.id]=d.data();});
+    renderPreds();
+  },e=>console.warn('Preds listener error:',e));
+}
+
+// =============================================
+//  SCORING
+// =============================================
+function calcScore(u){
+  let sc=0,wins=0,ex=0;const det={};
+  AM.forEach(m=>{
+    const r=cachedR[m.id],p=(u.predictions||{})[m.id];
+    if(!r||!p||p.home===undefined||p.home==='') return;
+    const rH=parseInt(r.home),rA=parseInt(r.away),pH=parseInt(p.home),pA=parseInt(p.away);
+    if([rH,rA,pH,pA].some(isNaN)) return;
+    const rW=rH>rA?'h':rH<rA?'a':'d',pW=pH>pA?'h':pH<pA?'a':'d';
+    let pts=0;if(rW===pW){pts++;wins++;}if(rH===pH&&rA===pA){pts+=2;ex++;}
+    sc+=pts;det[m.id]={pts,exact:rH===pH&&rA===pA,cw:rW===pW};
+  });
+  return{score:sc,wins,exacts:ex,pointsDetail:det};
+}
+
+async function recalcAll(){
+  if(!db) return;
+  const batch=db.batch();let changed=false;
+  Object.entries(cachedU).forEach(([uid,u])=>{
+    const{score,wins,exacts,pointsDetail}=calcScore(u);
+    if(u.score!==score||u.wins!==wins){
+      cachedU[uid]={...u,score,wins,exacts,pointsDetail};
+      batch.update(db.collection(COL.u).doc(uid),{score,wins,exacts,pointsDetail});
+      changed=true;
+    }
+  });
+  if(changed) try{await batch.commit();}catch(e){}
+}
+
+// =============================================
+//  PICKS
+// =============================================
+async function renderPicks(){
+  if(!CU||!db) return;
+  if(!cachedU[CU.username]){const u=await fsGet(COL.u,CU.username);if(u)cachedU[CU.username]=u;}
+  renderStageTabs();renderStageMatches();renderProfBar();updateProg();
+  const lk=isLocked();
+  document.getElementById('pbtns').style.display=lk?'none':'flex';
+  document.getElementById('lkmsg').style.display=lk?'block':'none';
+}
+
+function isLocked(){return(cachedU[CU?.username]||{}).status==='submitted';}
+
+function renderStageTabs(){
+  document.getElementById('stabs').innerHTML=STAGES.map(s=>`
+    <button class="stab ${s.id===curStage?'act':''}" onclick="swStage('${s.id}')">${s.label}</button>`).join('');
+}
+function swStage(s){curStage=s;renderStageTabs();renderStageMatches();}
+
+function renderStageMatches(){
+  if(!CU) return;
+  const u=cachedU[CU.username]||{};const lk=isLocked();
+  const sm=AM.filter(m=>m.stage===curStage);
+  const grp={};sm.forEach(m=>{if(!grp[m.group])grp[m.group]=[];grp[m.group].push(m);});
+  let html='';
+  Object.entries(grp).forEach(([g,ms])=>{
+    html+=`<div class="mg"><div class="mgt">${g}</div>`;
+    ms.forEach(m=>{
+      const sv=(u.predictions||{})[m.id]||{},lo=edits[m.id]||{};
+      const pH=lo.home!==undefined?lo.home:(sv.home!==undefined?sv.home:'');
+      const pA=lo.away!==undefined?lo.away:(sv.away!==undefined?sv.away:'');
+      const comp=pH!==''&&pA!=='';
+      const res=cachedR[m.id];const det=(u.pointsDetail||{})[m.id];
+      let rh='';if(res!==undefined) rh=`<div><span class="as">Official: ${res.home}–${res.away}</span></div>`;
+      html+=`
+      <div class="mc ${comp?'ok':''}" id="c-${m.id}">
+        <div class="mn">#${m.id.replace('m','')}</div>
+        <div class="ts"><span class="tf">${flag(m.home)}</span><span class="tn ${m.tbd&&!res?'tbd':''}">${noF(m.home)}</span></div>
+        <div class="vb">
+          <input class="si" type="number" min="0" max="20" value="${pH}" placeholder="0"
+            ${lk?'disabled':''} oninput="onIn('${m.id}','home',this.value)"/>
+          <span class="vd">–</span>
+          <input class="si" type="number" min="0" max="20" value="${pA}" placeholder="0"
+            ${lk?'disabled':''} oninput="onIn('${m.id}','away',this.value)"/>
+        </div>
+        <div class="ts r"><span class="tn ${m.tbd&&!res?'tbd':''}">${noF(m.away)}</span><span class="tf">${flag(m.away)}</span></div>
+        <div class="mi">${rh}<div>${m.date}</div><div style="font-size:0.62rem">${m.venue}</div>${det&&det.pts?`<div style="color:var(--gold);font-family:var(--fh);font-size:0.86rem">+${det.pts}pts${det.exact?' ⚡':''}</div>`:''}</div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  document.getElementById('mc2').innerHTML=html||'<div class="es"><span class="ei">📅</span>No matches.</div>';
+}
+
+function renderProfBar(){
+  if(!CU) return;
+  const u=cachedU[CU.username]||{};
+  document.getElementById('pav').textContent=(u.displayName||CU.displayName||'?').charAt(0).toUpperCase();
+  document.getElementById('pnm').textContent=u.displayName||CU.displayName||'—';
+  document.getElementById('ppl').textContent=u.pool||CU.pool||'—';
+  document.getElementById('psc').textContent=u.score||0;
+  document.getElementById('pbdg').innerHTML=u.status==='submitted'
+    ?'<span class="sbadge sub">✓ Submitted</span>'
+    :'<span class="sbadge draft">📝 Draft</span>';
+}
+
+function onIn(mid,side,val){
+  if(!edits[mid]) edits[mid]={};
+  edits[mid][side]=val===''?'':Math.max(0,parseInt(val)||0);
+  const sv=(cachedU[CU?.username]?.predictions||{})[mid]||{};
+  const mg={...sv,...edits[mid]};
+  const comp=mg.home!==undefined&&mg.home!==''&&mg.away!==undefined&&mg.away!=='';
+  document.getElementById(`c-${mid}`)?.classList.toggle('ok',comp);
+  updateProg();
+}
+
+function updateProg(){
+  const u=cachedU[CU?.username]||{};const tot=AM.length;let fil=0;
+  AM.forEach(m=>{
+    const sv=(u.predictions||{})[m.id]||{},lo=edits[m.id]||{};
+    const pH=lo.home!==undefined?lo.home:sv.home;const pA=lo.away!==undefined?lo.away:sv.away;
+    if(pH!==undefined&&pH!==''&&pA!==undefined&&pA!=='') fil++;
+  });
+  document.getElementById('ptxt').textContent=`${fil} / ${tot}`;
+  document.getElementById('pfill').style.width=`${(fil/tot)*100}%`;
+}
+
+async function saveDraft(){
+  if(!CU||!db) return;
+  const btn=document.getElementById('sdBtn');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const up={};
+    Object.entries(edits).forEach(([mid,p])=>{
+      if(p.home!==undefined&&p.home!==''&&p.away!==undefined&&p.away!==''){
+        up[`predictions.${mid}.home`]=parseInt(p.home);up[`predictions.${mid}.away`]=parseInt(p.away);
+      }
+    });
+    if(Object.keys(up).length){
+      await db.collection(COL.u).doc(CU.username).update(up);
+      const fr=await fsGet(COL.u,CU.username);if(fr) cachedU[CU.username]=fr;
+      edits={};
+    }
+    toast('Draft saved ✅');
+  }catch(e){toast('Save failed: '+e.message,'er');}
+  finally{btn.disabled=false;btn.innerHTML='💾 Save Draft';}
+}
+
+// =============================================
+//  SUBMIT MODAL
+// =============================================
+function openSub(){
+  if(!CU) return;
+  const u=cachedU[CU.username]||{};
+  let html='';
+  AM.forEach(m=>{
+    const sv=(u.predictions||{})[m.id]||{},lo=edits[m.id]||{};
+    const pH=lo.home!==undefined?lo.home:sv.home;const pA=lo.away!==undefined?lo.away:sv.away;
+    const has=pH!==undefined&&pH!==''&&pA!==undefined&&pA!=='';
+    html+=`<div class="ci"><span>${noF(m.home)} v ${noF(m.away)} <span style="color:var(--gray);font-size:0.68rem">(${m.date})</span></span>
+      <span class="cs">${has?`${pH}–${pA}`:'<span style="color:var(--red)">—</span>'}</span></div>`;
+  });
+  document.getElementById('clist').innerHTML=html;
+  document.getElementById('cb').checked=false;document.getElementById('subbtn').disabled=true;
+  document.getElementById('subModal').classList.add('op');
+}
+function togCb(){const c=document.getElementById('cb');c.checked=!c.checked;updSub();}
+function updSub(){document.getElementById('subbtn').disabled=!document.getElementById('cb').checked;}
+
+async function finalSub(){
+  if(!CU||!db) return;
+  const btn=document.getElementById('subbtn');btn.disabled=true;btn.textContent='Locking…';
+  try{
+    const up={status:'submitted'};
+    Object.entries(edits).forEach(([mid,p])=>{
+      if(p.home!==undefined&&p.home!==''&&p.away!==undefined&&p.away!==''){
+        up[`predictions.${mid}.home`]=parseInt(p.home);up[`predictions.${mid}.away`]=parseInt(p.away);
+      }
+    });
+    await db.collection(COL.u).doc(CU.username).update(up);
+    const fr=await fsGet(COL.u,CU.username);if(fr) cachedU[CU.username]=fr;
+    edits={};closeM('subModal');renderPicks();toast('🏆 Predictions locked & submitted!');
+  }catch(e){toast('Error: '+e.message,'er');}
+  finally{btn.disabled=false;btn.innerHTML='🔒 Lock My Picks';}
+}
+
+// =============================================
+//  LEADERBOARD
+// =============================================
+function renderLB(){
+  const ts=(cfgS.syncTimes||['15:00','18:00','21:00','00:00']).map(t=>{
+    const h=parseInt(t.split(':')[0]),m=t.split(':')[1];return `${h===0?12:h>12?h-12:h}:${m} ${h>=12?'PM':'AM'}`;
+  }).join(' · ');
+  document.getElementById('si2').innerHTML=`<div>Auto-sync: <span style="color:var(--gold)">${ts}</span> ET</div>
+    <div style="margin-top:4px">Last synced: <span style="color:var(--gold)">${cfgS.lastSync?new Date(cfgS.lastSync).toLocaleString():'Never'}</span></div>
+    <div style="margin-top:6px;font-size:0.71rem">Source: openfootball/world-cup.json (GitHub) · Admin can override any result</div>`;
+
+  const users=Object.values(cachedU).filter(u=>u.status==='submitted').sort((a,b)=>b.score-a.score);
+  if(!users.length){document.getElementById('lbc').innerHTML='<div class="es"><span class="ei">🏆</span>No submitted entries yet.</div>';return;}
+  let html=`<table class="lbt"><thead><tr>
+    <th>#</th><th>Player</th><th>Pool</th><th style="text-align:center">✓</th><th style="text-align:center">⚡</th><th style="text-align:right">Pts</th>
+  </tr></thead><tbody>`;
+  users.forEach((u,i)=>{
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const md=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    const me=CU&&u.username===CU.username;
+    html+=`<tr class="${me?'mr':''}">
+      <td><div class="lbr ${rc}">${md||i+1}</div></td>
+      <td><div class="lbn">${u.displayName||u.username}${me?'<span class="you">YOU</span>':''}</div><div class="lbh">@${u.username}</div></td>
+      <td class="lbd">${u.pool}</td>
+      <td style="text-align:center;font-family:var(--fs)">${u.wins||0}</td>
+      <td style="text-align:center;font-family:var(--fs)">${u.exacts||0}</td>
+      <td class="lbp">${u.score||0}</td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById('lbc').innerHTML=html;
+}
+
+// =============================================
+//  ALL PREDICTIONS
+// =============================================
+function renderPreds(){
+  const users=Object.values(cachedU).filter(u=>u.status==='submitted').sort((a,b)=>b.score-a.score);
+  if(!users.length){document.getElementById('apc').innerHTML='<div class="es"><span class="ei">📋</span>No submitted predictions yet.</div>';return;}
+  let html='';
+  users.forEach(u=>{
+    const me=CU&&u.username===CU.username;
+    html+=`<div class="uc">
+      <div class="uch" onclick="togPreds(this)">
+        <div class="uca">${(u.displayName||u.username).charAt(0).toUpperCase()}</div>
+        <div><div class="ucn">${u.displayName||u.username}${me?' <span style="color:var(--gold);font-size:0.7rem">(you)</span>':''}</div>
+          <div style="font-size:0.71rem;color:var(--gray)">@${u.username} · ${u.pool}</div></div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:11px">
+          <div style="font-family:var(--fh);font-size:1.38rem;color:var(--gold)">${u.score||0}pts</div>
+          <span style="color:var(--gray)">▼</span>
+        </div>
+      </div>
+      <div class="pg">`;
+    AM.forEach(m=>{
+      const p=(u.predictions||{})[m.id]||{};const d=(u.pointsDetail||{})[m.id];
+      const has=p.home!==undefined&&p.home!==''&&p.away!==undefined&&p.away!=='';
+      if(!has) return;
+      const cls=d?.exact?'ex':d?.cw?'cor':'';
+      html+=`<div class="pi ${cls}">
+        <div class="pit">${noF(m.home)} v ${noF(m.away)}</div>
+        <div class="pis">${p.home}–${p.away}</div>
+        <div class="pir">${d?.exact?'⚡ Exact':d?.cw?'✓ Winner':''}${d?.pts?` +${d.pts}pts`:''}</div>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('apc').innerHTML=html;
+}
+
+function togPreds(h){
+  const g=h.nextElementSibling;g.classList.toggle('op');
+  const a=h.querySelector('span:last-child');if(a) a.textContent=g.classList.contains('op')?'▲':'▼';
+}
+
+// =============================================
+//  ADMIN
+// =============================================
+async function renderAdmin(){
+  if(!isAdmin){document.getElementById('agate').style.display='block';document.getElementById('acont').style.display='none';return;}
+  document.getElementById('agate').style.display='none';document.getElementById('acont').style.display='block';
+  try{const s=await fsGet(COL.s,'main');if(s) cfgS={...cfgS,...s};}catch(e){}
+  renderSchedAdmin();renderAdmStageTabs();renderAdmMatches();
+  if(aSub) aSub();
+  aSub=db.collection(COL.u).onSnapshot(snap=>{const a={};snap.forEach(d=>{a[d.id]=d.data();});renderAdmUsers(a);},e=>console.warn(e));
+}
+
+function renderAdmUsers(users){
+  const ents=Object.entries(users).sort((a,b)=>(b[1].score||0)-(a[1].score||0));
+  if(!ents.length){document.getElementById('aul').innerHTML='<div class="es" style="padding:12px 0">No users.</div>';return;}
+  let html='';
+  ents.forEach(([uid,u])=>{
+    const sub=u.status==='submitted';
+    html+=`<div class="aur">
+      <div class="uca" style="width:30px;height:30px;font-size:0.84rem">${(u.displayName||uid).charAt(0).toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--fs);font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.displayName||uid}</div>
+        <div style="font-size:0.68rem;color:var(--gray)">@${uid} · ${u.pool} · <span style="color:${sub?'#4caf50':'#f5a623'}">${u.status}</span></div>
+      </div>
+      <div style="font-family:var(--fh);font-size:1.08rem;color:var(--gold);margin-right:6px">${u.score||0}pts</div>
+      ${sub?`<button class="btn bo bsm" onclick="unlockU('${uid}')">🔓</button>`:''}
+      <button class="btn br bsm" style="margin-left:4px" onclick="delU('${uid}')">✕</button>
+    </div>`;
+  });
+  document.getElementById('aul').innerHTML=html;
+}
+
+async function unlockU(uid){try{await db.collection(COL.u).doc(uid).update({status:'draft'});toast(`@${uid} unlocked ✅`);}catch(e){toast('Error: '+e.message,'er');}}
+async function delU(uid){if(!confirm(`Delete @${uid}?`)) return;try{await db.collection(COL.u).doc(uid).delete();toast('User deleted');}catch(e){toast('Error: '+e.message,'er');}}
+
+function renderAdmStageTabs(){
+  document.getElementById('astabs').innerHTML=STAGES.map(s=>`
+    <button class="stab ${s.id===admStage?'act':''}" onclick="swAdmStage('${s.id}')">${s.label}</button>`).join('');
+}
+function swAdmStage(s){admStage=s;renderAdmStageTabs();renderAdmMatches();}
+
+function renderAdmMatches(){
+  const ms=AM.filter(m=>m.stage===admStage);let html='';
+  ms.forEach(m=>{
+    const r=cachedR[m.id]||{};
+    html+=`<div class="amr">
+      <div class="amt"><div style="font-size:0.83rem">${noF(m.home)} <span style="color:var(--gray)">vs</span> ${noF(m.away)}</div><div style="font-size:0.64rem;color:var(--gray)">${m.date}</div></div>
+      <input class="asi" type="number" min="0" max="20" id="rh-${m.id}" value="${r.home!==undefined?r.home:''}" placeholder="–"/>
+      <span style="color:var(--gray);font-family:var(--fh)">–</span>
+      <input class="asi" type="number" min="0" max="20" id="ra-${m.id}" value="${r.away!==undefined?r.away:''}" placeholder="–"/>
+      <button class="btn bg bsm" onclick="setRes('${m.id}')">Set</button>
+      ${r.home!==undefined?`<button class="btn bo bsm" onclick="clrRes('${m.id}')">✕</button>`:''}
+    </div>`;
+  });
+  document.getElementById('aml').innerHTML=html||'<div style="color:var(--gray);padding:9px 0;font-size:0.79rem">No matches.</div>';
+}
+
+async function setRes(mid){
+  const h=document.getElementById(`rh-${mid}`)?.value;const a=document.getElementById(`ra-${mid}`)?.value;
+  if(h===''||a===''){toast('Enter both scores','er');return;}
+  try{
+    await fsSet(COL.r,mid,{home:parseInt(h),away:parseInt(a),setAt:Date.now()},false);
+    cachedR[mid]={home:parseInt(h),away:parseInt(a)};
+    await saveS({lastSync:Date.now()});await recalcAll();renderAdmMatches();toast('Result saved & scores updated ✅');
+  }catch(e){toast('Error: '+e.message,'er');}
+}
+
+async function clrRes(mid){
+  try{await db.collection(COL.r).doc(mid).delete();delete cachedR[mid];await recalcAll();renderAdmMatches();toast('Result cleared');}
+  catch(e){toast('Error: '+e.message,'er');}
+}
+
+function renderSchedAdmin(){
+  const t=cfgS.syncTimes||['15:00','18:00','21:00','00:00'];
+  document.getElementById('scgrid').innerHTML=t.map((v,i)=>`
+    <div class="tp"><label>Sync ${i+1}</label><input type="time" id="st${i}" value="${v}"/></div>`).join('');
+}
+
+async function saveSched(){
+  const t=[0,1,2,3].map(i=>document.getElementById(`st${i}`)?.value||cfgS.syncTimes[i]);
+  await saveS({syncTimes:t});toast('Schedule saved ✅');
+}
+
+async function changePass(){
+  const p=document.getElementById('np').value.trim();
+  if(!p||p.length<4){toast('Min 4 characters','er');return;}
+  await saveS({adminPass:p});document.getElementById('np').value='';toast('Password updated ✅');
+}
+
+// =============================================
+//  SETTINGS
+// =============================================
+async function saveS(partial){
+  cfgS={...cfgS,...partial};
+  try{await fsSet(COL.s,'main',cfgS,false);}catch(e){}
+}
+
+// =============================================
+//  SYNC
+// =============================================
+async function trigSync(){
+  const el=document.getElementById('sstat');if(el) el.textContent='Fetching…';
+  toast('🔄 Syncing scores…');
+  try{
+    const res=await fetch('https://raw.githubusercontent.com/openfootball/world-cup.json/master/2026/worldcup.json').catch(()=>null);
+    let upd=0;
+    if(res&&res.ok){
+      const data=await res.json().catch(()=>null);
+      if(data?.rounds){
+        for(const rnd of data.rounds){
+          for(const m of (rnd.matches||[])){
+            if(m.score?.ft){
+              const ah=(m.team1?.name||'').toLowerCase();
+              const fd=AM.find(x=>noF(x.home).toLowerCase().includes(ah.split(' ')[0])&&x.stage==='group');
+              if(fd&&!cachedR[fd.id]){
+                await fsSet(COL.r,fd.id,{home:m.score.ft[0],away:m.score.ft[1],setAt:Date.now()},false);
+                cachedR[fd.id]={home:m.score.ft[0],away:m.score.ft[1]};upd++;
+              }
+            }
+          }
+        }
+      }
+    }
+    await saveS({lastSync:Date.now()});await recalcAll();
+    if(el) el.textContent=`Done — ${upd} new result(s)`;
+    toast(`Sync complete. ${upd} new result(s).`);
+  }catch(e){if(el) el.textContent='Failed';toast('Sync failed — use manual overrides','er');}
+}
+
+function checkAutoSync(){
+  if(!db) return;
+  const et=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));
+  const ts=`${String(et.getHours()).padStart(2,'0')}:${String(et.getMinutes()).padStart(2,'0')}`;
+  const today=et.toDateString();const lastD=cfgS.lastSync?new Date(cfgS.lastSync).toDateString():'';
+  if((cfgS.syncTimes||[]).includes(ts)&&lastD!==today) trigSync();
+}
+setInterval(checkAutoSync,60000);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('page-login').classList.contains('act')) doLogin();});
+</script>
+</body>
+</html>
